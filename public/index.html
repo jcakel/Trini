@@ -1,27 +1,19 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111827">
-  <meta name="description" content="Asistente personal por voz">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/style.css">
-  <title>Asistente JC</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="description" content="Asistente JC, asistente personal gratuito">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css">
+<title>Asistente JC</title>
 </head>
-<body>
-  <main class="shell">
-    <header><div class="brand"><div class="orb">JC</div><div><h1>Asistente JC</h1><p>Tu asistente personal</p></div></div></header>
-    <section id="app" class="hidden">
-      <div class="status"><span class="dot"></span><span id="statusText">Lista para conversar</span><button id="clear" class="quiet">Borrar historial</button></div>
-      <div id="messages" class="messages"><div class="welcome"><div class="bigorb">♫</div><h2>Hola, Juan Carlos.</h2><p>Háblame o escribe. Podemos continuar desde el teléfono o el computador: el historial queda guardado en el servidor.</p></div></div>
-      <div class="composer">
-        <textarea id="input" rows="1" placeholder="Escribe o dicta tu mensaje…"></textarea>
-        <div class="actions"><button id="mic" class="secondary" title="Dictar">🎙 Dictar</button><span class="spacer"></span><button id="send">Enviar</button></div>
-        <p id="hint" class="hint">El dictado depende del navegador. La respuesta hablada usa ElevenLabs cuando esté configurado.</p>
-      </div>
-    </section>
-  </main>
-  <script src="/app.js"></script>
-</body>
-</html>
+<body><main class="shell">
+<header><div class="brand"><div class="orb">JC</div><div><h1>Asistente JC</h1><p>Tu asistente personal gratuita</p></div></div></header>
+<section id="app">
+<div class="status"><span class="dot"></span><span id="statusText">Preparada</span><button id="clear" class="quiet">Borrar historial</button></div>
+<div id="messages" class="messages"></div>
+<div class="composer">
+<textarea id="input" rows="1" placeholder="Escribe o dicta tu mensaje…"></textarea>
+<div class="actions"><button id="mic" class="secondary" title="Dictar">🎙 Dictar</button><span class="spacer"></span><button id="loadModel" class="secondary">Cargar IA gratis</button><button id="send">Enviar</button></div>
+<p id="hint" class="hint">La IA se ejecuta en tu navegador. La primera vez tendrás que descargar el modelo; no necesitas crear cuentas ni ingresar tarjetas.</p>
+</div></section></main>
+<script type="module" src="./app.js"></script></body></html>
