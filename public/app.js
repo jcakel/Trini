@@ -38,16 +38,34 @@ function cleanForSpeech(text){
  return text.replace(/https?:\/\/\S+/g,"").replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1").replace(/\[(.*?)\]\((.*?)\)/g,"$1").replace(/[#`>]/g,"").replace(/\n{2,}/g,". ").replace(/\n/g," ").replace(/\s+/g," ").trim();
 }
 async function speakAutomatically(text){
- const ctx=unlockAudio();if(!ctx){setStatus("El navegador no permite reproducir audio automáticamente.");return}
+ const phrase=cleanForSpeech(text);
+ // Voz neuronal local; si falla, se usa la voz española del navegador para evitar silencio.
  try{
-  const tts=await startTTS();setStatus("Preparando mi respuesta en voz…");
-  const audio=await tts.generate(cleanForSpeech(text),{voice:"ef_dora",speed:1.02});
-  const blob=audio.toBlob();const bytes=await blob.arrayBuffer();const buffer=await ctx.decodeAudioData(bytes);
-  if(currentAudioSource){try{currentAudioSource.stop()}catch{}}
-  const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);currentAudioSource=source;
-  source.onended=()=>{currentAudioSource=null;if(engine)setStatus("Te escucho. IA lista.")};
-  await ctx.resume();source.start(0);setStatus("Hablando…");
- }catch(err){console.error("TTS:",err);setStatus("La respuesta quedó escrita, pero falló la voz: "+(err?.message||"intenta nuevamente."))}
+  const tts=await startTTS();setStatus("Generando voz natural…");
+  const audioData=await tts.generate(phrase,{voice:"ef_dora",speed:1.0});
+  const blob=audioData.toBlob();
+  if(!blob||!blob.size)throw new Error("El modelo no entregó audio.");
+  const url=URL.createObjectURL(blob),player=new Audio(url);
+  player.preload="auto";player.volume=1;
+  player.onended=()=>{URL.revokeObjectURL(url);if(engine)setStatus("IA lista para conversar")};
+  player.onerror=()=>{URL.revokeObjectURL(url)};
+  await player.play();setStatus("Hablando…");return;
+ }catch(err){console.warn("Voz neuronal no disponible; usando voz del navegador:",err);setStatus("Activando voz española del dispositivo…")}
+ if("speechSynthesis"in window){
+  try{
+   speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(phrase);utterance.lang="es-CL";utterance.rate=.94;utterance.pitch=1.12;
+   const voices=speechSynthesis.getVoices();
+   const spanish=voices.find(v=>/^es-CL$/i.test(v.lang)&&/female|paulina|monica|lucia|catalina/i.test(v.name))
+    ||voices.find(v=>/^es-CL$/i.test(v.lang))||voices.find(v=>/^es(-|_)/i.test(v.lang));
+   if(spanish)utterance.voice=spanish;
+   utterance.onstart=()=>setStatus("Hablando…");
+   utterance.onend=()=>{if(engine)setStatus("IA lista para conversar")};
+   utterance.onerror=()=>setStatus("El navegador bloqueó la voz. Haz clic en la página y vuelve a enviar.");
+   speechSynthesis.speak(utterance);return;
+  }catch(e){console.error("Fallback de voz:",e)}
+ }
+ setStatus("No hay un motor de voz disponible en este navegador.");
 }
 $("loadModel").onclick=async()=>{try{await startModel()}catch(e){setStatus(e.message)}};
 async function send(){
