@@ -1,32 +1,24 @@
-# Asistente JC
+# Asistente JC — edición gratuita
 
-Aplicación web para usar desde el teléfono y el computador con un único historial compartido.
+Aplicación web estática para GitHub Pages. No utiliza OpenAI API, ElevenLabs, servidores de pago, claves secretas ni cuentas de terceros.
 
-## Funciones
-- Interfaz adaptable a móvil y escritorio.
-- Acceso directo sin contraseña, según lo solicitado.
-- Chat mediante OpenAI Responses API.
-- Historial persistente en SQLite.
-- Dictado en español de Chile, sujeto al soporte del navegador.
-- Audio mediante ElevenLabs y voz configurable.
-- PWA opcional; también se puede abrir directamente en el navegador.
-
-## Ejecución
-Requiere Node.js 20 o superior.
-
-```bash
-npm install
-cp .env.example .env
-npm start
-```
-
-Configura las variables de entorno del archivo `.env.example`. Las claves API deben mantenerse exclusivamente en el servidor; nunca deben subirse al repositorio.
+## Funciones y límites
+- Chat con el modelo abierto Qwen2.5 0.5B Instruct, ejecutado localmente en el navegador mediante WebLLM y WebGPU.
+- No hay cobro por mensajes ni envío del contenido de la conversación a una API de IA.
+- La primera ejecución descarga el modelo (varios cientos de MB, según versión y caché). Requiere conexión y un navegador con WebGPU.
+- La generación depende de la memoria y potencia del dispositivo. En teléfonos modestos puede ser lenta o no funcionar.
+- Dictado mediante Web Speech API cuando el navegador lo admite. El reconocimiento puede depender de servicios del navegador.
+- Lectura en voz alta mediante SpeechSynthesis del sistema. La voz y calidad dependen de las voces instaladas en cada dispositivo; no se garantiza una voz femenina chilena.
+- El historial se guarda en localStorage de cada navegador. No se sincroniza automáticamente entre teléfono y computador.
+- GitHub Pages aloja los archivos sin cargo dentro de sus condiciones de uso.
 
 ## Publicación
-La aplicación necesita un servicio que ejecute Node.js y un volumen persistente para conservar SQLite entre despliegues y reinicios. GitHub guarda el código y permite controlar sus versiones; no ejecuta por sí solo este backend. El proveedor de alojamiento se decidirá y verificará antes de publicar.
+El workflow de GitHub Actions publica el contenido de `public/` en GitHub Pages al hacer push a `main`. En GitHub, revisa Settings → Pages y selecciona **GitHub Actions** como fuente si aún no está configurado.
 
-## Seguridad y costos
-La aplicación no solicita contraseña. Cualquier persona que conozca la URL podrá acceder al historial y utilizar las funciones disponibles; no publicar hasta aceptar ese riesgo. Las API de OpenAI y ElevenLabs pueden generar cargos independientes de ChatGPT. No se incluyen claves privadas ni se configura ningún pago automáticamente.
+URL esperada: https://jcakel.github.io/Trini/
 
-## Límites de esta versión
-No ofrece conversación de voz en tiempo real ni interrupción de audio. La generación de voz requiere una cuenta y credenciales válidas de ElevenLabs.
+## Privacidad y seguridad
+El modelo de lenguaje se ejecuta en el dispositivo. El historial permanece en el almacenamiento local del navegador. El dictado del navegador puede transmitir audio a su proveedor según la implementación y sus políticas. No se guardan claves API ni se necesita configurar facturación.
+
+## Compatibilidad
+Se recomienda Chrome o Edge actualizado con WebGPU habilitado. Si el dispositivo no es compatible, la interfaz seguirá abriendo, pero el chat con IA no podrá iniciarse.
